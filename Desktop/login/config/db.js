@@ -1,10 +1,16 @@
-require('dotenv').config();
 const mongoose = require("mongoose");
+mongoose
+    .connect(process.env.MONGO_URI)
+    .then(() => console.log("MongoDB connected"))
+    .catch(err => console.error("MongoDB connection err:", err));
 
-mongoose.connect(process.env.MONGODB_URI, {useNewUrlParser: true, useUnifiedTopology: true,
+
+
+
+
+//require('dotenv').config();
+//import { connect } from "mongoose";
+//connect(process.env.MONGODB_URI)
+//    .then(() => console.log("MongoDB connected"))
+//    .catch(err => console.error("MongoDB connection error:", err));
     
-})
-.then(() => {
-    console.log("DB Connected");
-})
-.catch((err) => console.log(err));

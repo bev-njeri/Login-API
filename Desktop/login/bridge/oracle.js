@@ -1,4 +1,5 @@
-//import { runSyncCycle } from "./convey.js";
+import config from "./configoracle.js";
+import { runSyncCycle } from "./bridge.js";
 import { MongoDB } from "mongodb";
 import { ethers } from "ethers";
 

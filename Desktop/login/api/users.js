@@ -1,4 +1,4 @@
-import jwt from "jsonwebtoken";
+const jwt = require("jsonwebtoken");
 const express = require('express');
 const router = express.Router();
 const bcrypt = require("bcrypt");
@@ -8,7 +8,7 @@ const users = require('./../models/users');
 // user verification and email handler
 const nodemailer = require("nodemailer");
 const usersVerif = require('./../models/usersVerif');
-const users_chain = require("../bridge")
+const usersVerif_onchain = require("../bridge/bridge.js");
 
 const getTransporter = require("../config/nodemailertest.js");
 
@@ -99,7 +99,7 @@ router.post('/signup', async (req, res) => {
             await user.save();
 
             //creating or updating the blockchain verification record
-            await users_chain.updateOne(
+            await usersVerif_onchain.updateOne(
                 { wallet: user.wallet },
                 {
                     $set:{

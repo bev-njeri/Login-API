@@ -1,4 +1,4 @@
-export async function runSyncCycle(db, contract) {
+async function runSyncCycle(db, contract) {
     const pending = await db.collection("users")
     .find({ verified: true, syncedOnChain: false })
     .toArray();
@@ -13,3 +13,4 @@ export async function runSyncCycle(db, contract) {
         );
     }
 }
+module.exports = runSyncCycle;

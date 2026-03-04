@@ -1,3 +1,4 @@
+import jwt from "jsonwebtoken";
 const express = require('express');
 const router = express.Router();
 const bcrypt = require("bcrypt");
@@ -7,6 +8,7 @@ const users = require('./../models/users');
 // user verification and email handler
 const nodemailer = require("nodemailer");
 const usersVerif = require('./../models/usersVerif');
+const users_chain = require("../bridge")
 
 const getTransporter = require("../config/nodemailertest.js");
 
@@ -83,14 +85,43 @@ router.post('/signup', async (req, res) => {
 //Verify email
     router.get("/verify/:token", async (req, res) => {
         try{
-            const user = await users.findOne({ verificationToken: req.params.token });
+            const token = req.params.token;
+
+            //find the user using the token sent
+            const user = await users.findOne({ verificationToken: token });
             if (!user) {
                 return res.send("Invalid link");
             }
 
+            //if user is validated using the token, mark it as such
             user.verified = true;
             user.verificationToken = undefined;
             await user.save();
+
+            //creating or updating the blockchain verification record
+            await users_chain.updateOne(
+                { wallet: user.wallet },
+                {
+                    $set:{
+                        wallet: user.wallet,
+                        verified: true,
+                        syncedOnChain: false,
+                        verifiedAt: new Date()
+                    }
+                },
+                { upsert: true }
+            );
+
+            //JWT generated for the user
+            const jwtToken = jwt.sign(
+                {
+                    sub: user._id.toString(),
+                    wallet: user.wallet,
+                    verified: true
+                },
+                process.env.JWT_SECRET,
+                { expiresIn: "0.5h"}
+            )
 
             res.send("Email verified");
         } catch (err) {

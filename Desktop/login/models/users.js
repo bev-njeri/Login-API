@@ -2,7 +2,11 @@ const mongoose = require('mongoose');
 const Schema = mongoose.Schema;
 
 const blockchain = require("../bridge/bchainService");
-await blockchain.setUserOnChain(this.name, email, dateOfBirth);
+async function setUserOnChain() {
+    const result = await blockchain.getUserOnChain(name, email, dateOfBirth);
+    console.log(result);
+
+}
 
 const usersSchema = new Schema({
     name: String,

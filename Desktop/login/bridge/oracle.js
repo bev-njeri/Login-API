@@ -1,7 +1,7 @@
 import config from "./configoracle.js";
 import { runSyncCycle } from "./bridge.js";
 import { MongoDB } from "mongodb";
-import { ethers } from "ethers";
+//import { ethers } from "ethers";
 
 async function startOracle() {
     const mongo = await MongoDB.connect(process.env.MONGO_URI);

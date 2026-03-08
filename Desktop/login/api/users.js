@@ -99,7 +99,7 @@ router.post('/signup', async (req, res) => {
             await user.save();
 
             //creating or updating the blockchain verification record
-            await usersVerif_onchain.updateOne(
+            const result = await usersVerif_onchain.updateOne(
                 { wallet: user.wallet },
                 {
                     $set:{

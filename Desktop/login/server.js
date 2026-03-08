@@ -1,17 +1,18 @@
 //  mongodb
-require("dotenv").config();
-const express = require("express");
+import dotenv from "dotenv";
+dotenv.config();
+import express, { json } from "express";
 const app = express();
 
 //mongo connection
-require('./config/db');
+import './config/db.js';
 
 //const port = process.env.port || 3000;
 
-const usersRouter = require('./api/users');
+import usersRouter from './api/users.js';
 //accepts post requests
-const bodyParser = require('express').json;
-app.use(express.json());
+//import { json as bodyParser } from 'express';
+app.use(json());
 const PORT = process.env.PORT || 3000;
 console.log("MONGO_URI", process.env.MONGO_URI)
 app.use("/users", usersRouter);

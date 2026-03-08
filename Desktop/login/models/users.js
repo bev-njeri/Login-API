@@ -1,22 +1,26 @@
-const mongoose = require('mongoose');
-const Schema = mongoose.Schema;
+import mongoose from 'mongoose';
 
-const blockchain = require("../bridge/bchainService");
-async function setUserOnChain() {
-    const result = await blockchain.getUserOnChain(name, email, dateOfBirth);
-    console.log(result);
+const { Schema } = mongoose;
 
+export async function setUserOnChain({ blockchain, name, email, dateOfBirth }) {
+  if (!blockchain || typeof blockchain.setUserOnChain !== 'function') {
+    throw new Error('A blockchain client with setUserOnChain() is required.');
+  }
+
+  const result = await blockchain.setUserOnChain({ name, email, dateOfBirth });
+  console.log(result);
+  return result;
 }
 
 const usersSchema = new Schema({
-    name: String,
-    email: String,
-    password: String,
-    dateOfBirth: Date,
-    verified: Boolean,
-    
+  name: String,
+  email: String,
+  password: String,
+  dateOfBirth: Date,
+  verified: Boolean,
+  verifToken: String,
 });
-verifToken: String
 
-const users = mongoose.model('users', usersSchema);
-module.exports = users;
+const Users = mongoose.models.Users || mongoose.model('Users', usersSchema);
+
+export default Users;

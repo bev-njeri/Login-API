@@ -4,9 +4,9 @@ import bcrypt from "bcrypt";
 import crypto from "crypto";
 import nodemailer from "nodemailer";
 
-import users from "./../models/users";
-import usersVerif_onchain from "../bridge/bridge.js";
-import getTransporter from "../config/nodemailertest.js";
+import users from "./models/users.js";
+import usersVerif_onchain from "bridge\bridge.js";
+import getTransporter from "config\nodemailertest.js";
 
 const router = express.Router();
 

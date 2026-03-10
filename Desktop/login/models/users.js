@@ -18,7 +18,7 @@ const usersSchema = new Schema({
   password: String,
   dateOfBirth: Date,
   verified: Boolean,
-  verifToken: String,
+  verificationToken: String
 });
 
 const Users = mongoose.models.Users || mongoose.model('Users', usersSchema);

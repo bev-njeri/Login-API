@@ -1,18 +1,21 @@
-import jwt from "jsonwebtoken";
+
 import express from "express";
+import Users from "../models/users.js";
+//import jwt from "jsonwebtoken";
 import bcrypt from "bcrypt";
 import crypto from "crypto";
 import nodemailer from "nodemailer";
-
-import users from "./models/users.js";
-import usersVerif_onchain from "bridge\bridge.js";
-import getTransporter from "config\nodemailertest.js";
+import usersVerif_onchain from "../bridge/bridge.js";
+import getTransporter from "../config/nodemailertest.js";
 
 const router = express.Router();
 
 // SIGNUP
 router.post("/signup", async (req, res) => {
   try {
+    console.log("Signup route hit");
+    console.log("Body:", req.body);
+
     let { name, email, password, dateOfBirth } = req.body;
 
     name = (name || "").trim();
@@ -26,93 +29,98 @@ router.post("/signup", async (req, res) => {
       });
     }
 
-    const existingUser = await users.findOne({ email });
+    console.log("Checking for existing user...");
+    const existingUser = await Users.findOne({ email });
+    console.log("Existing user:", existingUser);
+
     if (existingUser) {
       return res.status(409).json({
         status: "FAILED",
         message: "Email already exists",
       });
     }
+  
+console.log("Hashing password...");
+const hashedPassword = await bcrypt.hash(password, 10);
 
-    const hashedPassword = await bcrypt.hash(password, 10);
-    const verificationToken = crypto.randomBytes(32).toString("hex");
+const verificationToken = crypto.randomBytes(32).toString("hex");
 
-    const newUser = new users({
-      name,
-      email,
-      password: hashedPassword,
-      dateOfBirth,
-      verified: false,
-      verificationToken,
+console.log("Saving new user...");
+const newUser = new Users({
+  name,
+  email,
+  password: hashedPassword,
+  dateOfBirth,
+  verified: true,
+  verificationToken, 
     });
-
     await newUser.save();
+    console.log("User Saved");
+  console.log("Creating transporter...");
+const transporter = await getTransporter();
 
-    const transporter = await getTransporter();
-    const info = await transporter.sendMail({
-      from: '"Auth App" maddison53@ethereal.email',
-      to: email,
-      subject: "Verify email",
-      html: `
-        <h2>Verify your email</h2>
-        <p>Click verification link below</p>
-        <a href="http://localhost:3000/users/verify/${verificationToken}">Verify email</a>
-      `,
+console.log("Sending email...");
+const info = await transporter.sendMail({
+  from: '"Auth App" <maddison53@ethereal.email>',
+  to: email,
+  subject: "Verify email",
+  html: `
+    <h2>Verify your email</h2>
+    <p>Click verification link below</p>
+    <a href="http://localhost:3000/users/verify/${verificationToken}">Verify email</a>
+  `,
+});
+
+console.log("Email sent");
+console.log("Preview URL:", nodemailer.getTestMessageUrl(info));
+
+return res.status(201).json({
+  status: "SUCCESS",
+  message: "Successful signup. Please verify by clicking the link sent.",
+});
+  }
+  catch (err) {
+    console.error("signup err:", err);
+    return res.status(500).json({
+      status: "failed",
+      message: "signup err",
     });
-
-    console.log("Preview URL:", nodemailer.getTestMessageUrl(info));
-
-    return res.status(201).json({
-      status: "SUCCESS",
-      message: "Successful signup. Please verify by clicking the link sent.",
-    });
-  } catch (err) {
-    console.error(err);
-    return res.status(500).json({ status: "FAILED", message: "Signup error" });
   }
 });
 
-// VERIFY EMAIL
 router.get("/verify/:token", async (req, res) => {
   try {
     const { token } = req.params;
 
-    const user = await users.findOne({ verificationToken: token });
-    if (!user) {
-      return res.status(400).send("Invalid or expired link");
+    //finding user with the link
+    const users = await Users.findOne({ verificationToken: token });
+
+     if (!users) {
+      return res.status(400).json({
+        status: "FAILED",
+        message: "Invalid or expired verification link",
+      });
     }
 
-    user.verified = true;
-    user.verificationToken = undefined;
-    await user.save();
+    //when user clicks the link
+    users.verified = true;
+    users.verificationToken = undefined;
 
-    await usersVerif_onchain.updateOne(
-      { wallet: user.wallet },
-      {
-        $set: {
-          wallet: user.wallet,
-          verified: true,
-          syncedOnChain: false,
-          verifiedAt: new Date(),
-        },
-      },
-      { upsert: true }
-    );
+    await users.save();
+    console.log("User Id:", users._id);
+    
+    return res.status(200).json({
+      status: "SUCCESS",
+      message: "Email verified. You can now sign in.",
+    });
 
-    const jwtToken = jwt.sign(
-      {
-        sub: user._id.toString(),
-        wallet: user.wallet,
-        verified: true,
-      },
-      process.env.JWT_SECRET,
-      { expiresIn: "30m" }
-    );
-
-    return res.status(200).json({ message: "Email verified", token: jwtToken });
+   
   } catch (err) {
-    console.error(err);
-    return res.status(500).send("Verification failed");
+    console.error("verification err:", err);
+    return res.status(500).json({
+      status: "FAILED",
+      message: "Server error verifying email",
+    });
   }
 });
 
@@ -131,7 +139,7 @@ router.post("/signin", async (req, res) => {
       });
     }
 
-    const user = await users.findOne({ email });
+    const user = await Users.findOne({ email });
     if (!user) {
       return res.status(404).json({
         status: "FAILED",

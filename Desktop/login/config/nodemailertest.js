@@ -1,23 +1,21 @@
-const nodemailer = require("nodemailer");
+import nodemailer from "nodemailer";
 //let transporter;
 // Create a transporter using Ethereal test credentials.
-const getTransporter = async () => {
-    const testAccount = await nodemailer.createTestAccount();
+export default async function getTransporter() {
+  const testAccount = await nodemailer.createTestAccount();
 
-    console.log("Ethereal credentials:", testAccount.user);
+  console.log("Ethereal credentials:", testAccount.user);
 
-    
-    const transporter = nodemailer.createTransport({
-        host:"smtp.ethereal.email",
-        port: 587,
-        secure: false,
-        auth: {
-            user:testAccount.user,
-            pass:testAccount.pass
-        }
-    });
-    return transporter;
-};
+  return nodemailer.createTransport({
+    host: "smtp.ethereal.email",
+    port: 587,
+    secure: false,
+    auth: {
+      user: testAccount.user,
+      pass: testAccount.pass
+    }
+  });
+}
 
 //createTransporter();
-module.exports = getTransporter;
+//module.exports = getTransporter;

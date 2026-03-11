@@ -5,10 +5,12 @@ import Users from "../models/users.js";
 import bcrypt from "bcrypt";
 import crypto from "crypto";
 import nodemailer from "nodemailer";
-import usersVerif_onchain from "../bridge/bridge.js";
+//import usersVerif_onchain from "../bridge/bridge.js";
 import getTransporter from "../config/nodemailertest.js";
+import {contract} from "../bridge/bchainService.js";
 
 const router = express.Router();
+
 
 // SIGNUP
 router.post("/signup", async (req, res) => {
@@ -155,6 +157,7 @@ router.post("/signin", async (req, res) => {
     }
 
     const match = await bcrypt.compare(password, user.password);
+    await contract.getUser(address);
     if (!match) {
       return res.status(401).json({
         status: "FAILED",

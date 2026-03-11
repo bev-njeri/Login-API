@@ -1,31 +1,10 @@
-const { ethers } = require("ethers");
-const ABI = require("../bridge/abi.json");
+//acts as the shared module btn the jwt api and the SC
+import { ethers } from "ethers";
+import abi from "./abi.json" assert {type: "json" };
 
-//RPC Connection
 const provider = new ethers.JsonRpcProvider(process.env.RPC_URL);
-
-//wallet to sign transaction
-const Wallet = new ethers.Wallet(process.env.PRIVATE_KEY, provider);
-
-//contract address
-require("dotenv").config();
-const CONTRACT_ADDRESS = process.env.CONTRACT_ADDRESS;
-
-//contract call
-const contract = new ethers.contract(CONTRACT_ADDRESS, ABI, Wallet)
-
-async function setUserOnChain(Wallet, name, email, dateOfBirth) {
-    const tx = await contract.connect(Wallet).setUserInfo(name, email, dateOfBirth);
-    await tx.wait();
-    return tx.hash;
-
-}
-
-async function getUserOnChain(address) {
-    return await contract.getUserInfo(address);
-}
-
-module.exports = {
-    setUserOnChain,
-    getUserOnChain
-};
+export const contract = new ethers.Contract(
+    process.env.CONTRACT_ADDRESS,
+    abi,
+    provider
+);

@@ -35,7 +35,7 @@ const ownerService = wallet.address; //connecting to the constructor in the smar
 
 const contract = await factory.deploy(ownerService);
 await contract.waitForDeployment();
-console.log("Contract deployed at", contract.target);
+console.log("Contract address", contract.target);
 console.log("Deploying contract");
 const code = await provider.getCode(contract.target);
 console.log("Contract code length", code.length);
